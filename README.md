@@ -1,3 +1,22 @@
+<!-- vyshnia-logo -->
+<div align="center"><pre>
+           ,-.
+          /  ,'
+         /  /
+     .--'.-'
+    /  .  \
+   |  ' .  |
+    \     /
+     `---'
+ .-~~~~~~~~~~~~~~~~~-.
+( ~  ~  ~  ~  ~  ~  ~ )
+ `-.__.-~~-.__.-~~-.__.-'
+  | *  .  *  .  *  .  * |
+  |=====================|
+  | .  *  .  *  .  *  . |
+  |_____________________|
+</pre></div>
+
 # fpga-lisp
 
 **A Lisp machine built in hardware, from a tagged word up · Lisp-машина, побудована в залізі — від таговоного слова вгору · Eine Lisp-Maschine, in Hardware gebaut — vom getaggten Wort an aufwärts**
