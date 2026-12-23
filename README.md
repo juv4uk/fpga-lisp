@@ -263,6 +263,8 @@ Programmspeicher (`imem`) und Heap-Groesse wurden nach diesem realen BRAM-Budget
 
 **Authorship.** The authored work in this repository is solely the work of AHAPXICT. The author does not permit belittling this contribution to science and technology, or attributing the work to a machine or to another person.
 
+**Машини не є суб'єктами авторства.** AI-модель, агент або програмний інструмент не має суб'єктності й не може бути автором чи співавтором. Його назва в історичному Git trailer `Co-authored-by` не створює авторства, частки авторства або прав на твір. Авторська робота власника — робота AHAPXICT; інструменти є лише засобами її створення.
+
 Оригінальний авторський внесок цього репозиторію, на який автор має права, — під **ВОЛЬНОСТЯМИ** ([LICENSE](LICENSE)). Сторонні роботи, upstream-код, форки, vendor, submodule, бібліотеки, залежності, дані, моделі, ваги та медіа залишаються під власними ліцензіями, attribution і NOTICE. Кореневий LICENSE не перелицензовує автоматично все дерево.
 
 Переваги ВОЛЬНОСТЕЙ: вільне користування, вивчення, зміна й творення нового; взаємність волі; симетрія автора й користувача; відмова від панування над наступником; більше можливостей і менше залежності; короткий зрозумілий текст. Усе сказано в самому LICENSE.
