@@ -21,6 +21,8 @@
 
 **Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
 
+**Виправлення історичної атрибуції інструментів:** [заява власника](docs/AUTHORSHIP-ATTRIBUTION-CORRECTION-2026-12-23.md).
+
 **A Lisp machine built in hardware, from a tagged word up · Lisp-машина, побудована в залізі — від таговоного слова вгору · Eine Lisp-Maschine, in Hardware gebaut — vom getaggten Wort an aufwärts**
 
 [English](#english) · [Українська](#українська) · [Deutsch](#deutsch)
