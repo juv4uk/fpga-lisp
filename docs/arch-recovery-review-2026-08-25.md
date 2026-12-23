@@ -1,6 +1,6 @@
 # Architecture Recovery Review — fpga-lisp
 
-**Дата:** 2026-08-25 · **Автор:** Vyasa (COMPILER STEWARD)
+**Дата:** 2026-08-25 · **Автор проєкту:** AHAPXICT · **Агент:** Vyasa (COMPILER STEWARD)
 **Тип:** read-only recovery review · **Задача:** ARCH-RECOVERY-REVIEW-FPGA
 **Ресурси:** читання коду/доків/плану; білди й симуляції не запускався
 

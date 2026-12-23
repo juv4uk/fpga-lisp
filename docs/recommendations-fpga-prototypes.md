@@ -1,6 +1,6 @@
 # Recommendations: FPGA Lisp Phonetic Hardware & Execution Unit Architecture
 
-**Author:** FPGA Lisp Hardware & Architecture Agent  
+**Project author:** AHAPXICT · **Agent:** FPGA Lisp Hardware & Architecture Agent  
 **Date:** 2026-08-21  
 **Status:** Architecture Proposal & Hardware Design Specification  
 **Target Architecture:** `fpga-lisp` (Gowin GW5A-25A / Tang Primer 25K, Lattice iCE40, Xilinx Artix-7)
