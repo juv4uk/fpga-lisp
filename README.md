@@ -31,6 +31,10 @@
 
 The full design philosophy, instruction set, memory model, and milestone-by-milestone roadmap live in [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md) — read that first. The one-page constitution is [`docs/lisp-machine.md`](docs/lisp-machine.md).
 
+### Proven on the real board
+
+`(eval '(car (cons 'a 'b)) env) => a` ran on the physical Tang Primer 25K and was read back through `monitor.py`, not only in simulation: [record](docs/lisp-machine-plan.md). Bringing it up exposed and fixed three faults that simulation had hidden, among them the missing timing constraint (now `Fmax = 64.6 MHz` against the 50 MHz clock).
+
 ### Quick facts
 
 - **Word**: 32 bits — 4-bit tag + 28-bit value. Tags: `FIXNUM`, `CONS`, `SYMBOL`, `NIL`, `TRUE`, `PRIMITIVE` — all 16 tag slots not yet used, 6 of 16 occupied.
@@ -38,7 +42,7 @@ The full design philosophy, instruction set, memory model, and milestone-by-mile
 - **ISA**: version 1.4 (`isa-contract.my`), 16 opcodes, all allocated. `CALL`/`RET`, `GETTAG`/`MAKEPRIM`/`GETVAL`, and `SETCDR` reuse the `JMP`/`MOV`/`ATOM` opcodes (RISC-V JAL/JALR-style dual-purposing) rather than consuming new instruction slots. `JF` matches my-lisp's truth semantics exactly: only the hardware `NIL` tag (encoding empty list `()`) is falsy; fixnum `0` is truthy (`NIL` is an implementation tag for `()`, not an independent language value).
 - **Program memory**: 4096 words (12-bit PC), sized against the board's real BRAM budget (56 blocks on the GW5A-25A; the heap alone uses 16) rather than picked arbitrarily. The UART bootloader protocol length prefix is 2 bytes, little-endian.
 - **Toolchain**: [`assembler.my`](assembler.my) (preferred self-hosted my-lisp asm → `.bin`, including per-program symbolic `LOADSYM` IDs from 900 and `.sym` sidecar), [`assembler.py`](assembler.py) (bootstrap/reference encoder), [`upload.py`](upload.py) (serial bootloader + terminal), [`monitor.py`](monitor.py) (post-`HALT` binary debug REPL: `reg <n>`, `heap <addr>`, `hp`).
-- **Status**: a complete `eval(expr, env)` — atoms, `quote`, `cond`, closure application (1/2/N-ary), and primitive-procedure dispatch — plus real self-referential and mutually-recursive functions bootstrapped straight from `my-lisp`'s `lib/core.my` and run on real hardware: `length`/`length-onto` (tail-recursive mutual pair), `reverse`/`reverse-onto`, `append`, and `equal?` (structural equality, not pointer comparison) all PASS on real `iverilog`, cross-checked against my-lisp's TCP semantic oracle. 34 milestones green at their documented evidence levels. See [`docs/testing.md`](docs/testing.md) for the full list and [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md) for the detailed history. Tagged releases: `lisp-machine-v0.01`–`v0.04`.
+- **Status**: a complete `eval(expr, env)` — atoms, `quote`, `cond`, closure application (1/2/N-ary), and primitive-procedure dispatch — plus real self-referential and mutually-recursive functions bootstrapped straight from `my-lisp`'s `lib/core.my`: `length`/`length-onto` (tail-recursive mutual pair), `reverse`/`reverse-onto`, `append`, and `equal?` (structural equality, not pointer comparison) all PASS in Icarus Verilog simulation, cross-checked against my-lisp's TCP semantic oracle. 34 milestones green at their documented evidence levels. See [`docs/testing.md`](docs/testing.md) for the full list and [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md) for the detailed history. Tagged releases: `lisp-machine-v0.01`–`v0.04`.
 
 ### Build, simulate, flash
 
@@ -98,6 +102,10 @@ Program memory (`imem`) and heap size were both chosen against this real BRAM bu
 
 Повна філософія дизайну, набір інструкцій, модель пам'яті та поетапний roadmap — у [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md), читати першим. Однosторінкова "конституція" — [`docs/lisp-machine.md`](docs/lisp-machine.md).
 
+### Доведено на справжній платі
+
+`(eval '(car (cons 'a 'b)) env) => a` виконано на самій платі Tang Primer 25K і зчитано з неї через `monitor.py`, а не лише в симуляції: [запис](docs/lisp-machine-plan.md). Дорогою знайдено й виправлено три вади, яких симуляція не показувала, зокрема відсутнє обмеження часу (тепер `Fmax = 64,6 МГц` за потрібних 50 МГц).
+
 ### Коротко
 
 - **Слово**: 32 біти — 4-бітний tag + 28-бітне значення. Теги: `FIXNUM`, `CONS`, `SYMBOL`, `NIL`, `TRUE`, `PRIMITIVE` — зайнято 6 з 16 можливих.
@@ -105,7 +113,7 @@ Program memory (`imem`) and heap size were both chosen against this real BRAM bu
 - **ISA**: версія 1.4 (`isa-contract.my`), 16 опкодів, усі зайняті. `CALL`/`RET`, `GETTAG`/`MAKEPRIM`/`GETVAL` і `SETCDR` перевикористовують опкоди `JMP`/`MOV`/`ATOM` (за принципом RISC-V JAL/JALR) замість нових слотів інструкцій. `JF` точно відповідає truth-семантиці my-lisp: лише апаратний тег `NIL` (що кодує порожній список `()`) є falsy; fixnum `0` є truthy (тег `NIL` є апаратною формою представлення `()`, а не окремою сутністю мови).
 - **Пам'ять програми**: 4096 слів (12-бітний PC), розмір обраний під реальний BRAM-бюджет плати (56 блоків на GW5A-25A; сам heap займає 16), а не довільно. Префікс довжини протоколу UART-завантажувача — 2 байти little-endian.
 - **Інструментарій**: [`assembler.my`](assembler.my) (переважний self-hosted my-lisp asm → `.bin`, символічні `LOADSYM` інтернуються per-program від ID 900 і дають `.sym` sidecar), [`assembler.py`](assembler.py) (bootstrap/reference), [`upload.py`](upload.py) (серійний завантажувач + термінал), [`monitor.py`](monitor.py) (бінарний debug REPL після `HALT`: `reg <n>`, `heap <addr>`, `hp`).
-- **Стан**: повний `eval(expr, env)` — атоми, `quote`, `cond`, аплікація closure (1/2/N-арна) і диспетчеризація примітивних процедур — плюс справжні самореференційні й взаємно-рекурсивні функції, забутстраплені прямо з `my-lisp`'s `lib/core.my` і виконані на реальному залізі: `length`/`length-onto` (хвостово-рекурсивна взаємна пара), `reverse`/`reverse-onto`, `append`, `equal?` (структурна рівність, не порівняння вказівників) — усі PASSED на реальному `iverilog`, звірені проти TCP semantic oracle my-lisp. 34 milestone'и зелені на задокументованих рівнях доказів. Повний перелік — [`docs/testing.md`](docs/testing.md), детальна історія — [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md). Теговані релізи: `lisp-machine-v0.01`–`v0.04`.
+- **Стан**: повний `eval(expr, env)` — атоми, `quote`, `cond`, аплікація closure (1/2/N-арна) і диспетчеризація примітивних процедур — плюс справжні самореференційні й взаємно-рекурсивні функції, забутстраплені прямо з `my-lisp`'s `lib/core.my`: `length`/`length-onto` (хвостово-рекурсивна взаємна пара), `reverse`/`reverse-onto`, `append`, `equal?` (структурна рівність, не порівняння вказівників) — усі пройшли в симуляції Icarus Verilog, звірені проти TCP semantic oracle my-lisp. 34 milestone'и зелені на задокументованих рівнях доказів. Повний перелік — [`docs/testing.md`](docs/testing.md), детальна історія — [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md). Теговані релізи: `lisp-machine-v0.01`–`v0.04`.
 
 ### Збірка, симуляція, прошивка
 
@@ -165,6 +173,10 @@ python monitor.py COM3 your_program.bin   # заливка + debug REPL післ
 
 Die vollständige Design-Philosophie, der Befehlssatz, das Speichermodell und die schrittweise Roadmap stehen in [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md) — zuerst lesen. Die einseitige "Verfassung" ist [`docs/lisp-machine.md`](docs/lisp-machine.md).
 
+### Auf dem echten Board bewiesen
+
+`(eval '(car (cons 'a 'b)) env) => a` lief auf dem physischen Tang Primer 25K und wurde über `monitor.py` ausgelesen, nicht nur in der Simulation: [Protokoll](docs/lisp-machine-plan.md).
+
 ### Kurzfakten
 
 - **Wort**: 32 Bit — 4-Bit-Tag + 28-Bit-Wert. Tags: `FIXNUM`, `CONS`, `SYMBOL`, `NIL`, `TRUE`, `PRIMITIVE` — 6 von 16 belegt.
@@ -172,7 +184,7 @@ Die vollständige Design-Philosophie, der Befehlssatz, das Speichermodell und di
 - **ISA**: Version 1.4 (`isa-contract.my`), 16 Opcodes, alle belegt. `CALL`/`RET`, `GETTAG`/`MAKEPRIM`/`GETVAL` und `SETCDR` nutzen die Opcodes von `JMP`/`MOV`/`ATOM` wieder (RISC-V-JAL/JALR-Stil) statt neue Instruktions-Slots zu verbrauchen. `JF` entspricht exakt der Wahrheitssemantik von my-lisp: nur `NIL` ist falsy, Fixnum `0` ist truthy.
 - **Programmspeicher**: 4096 Woerter (12-Bit-PC), dimensioniert nach dem realen BRAM-Budget des Boards (56 Bloecke auf dem GW5A-25A; der Heap allein nutzt 16). Das Laengenpraefix des UART-Bootloader-Protokolls ist 2 Byte, Little-Endian.
 - **Toolchain**: [`assembler.my`](assembler.my) (bevorzugter self-hosted my-lisp-Assembler; symbolische `LOADSYM`-Operanden werden pro Programm ab ID 900 interniert und erzeugen eine `.sym`-Sidecar-Datei), [`assembler.py`](assembler.py) (Bootstrap/Referenz), [`upload.py`](upload.py), [`monitor.py`](monitor.py) (binäres Debug-REPL nach `HALT`).
-- **Status**: ein vollständiges `eval(expr, env)` — Atome, `quote`, `cond`, Closure-Anwendung (1/2/N-är) und Dispatch primitiver Prozeduren — plus echte selbstreferenzielle und wechselseitig rekursive Funktionen, direkt aus `my-lisp`'s `lib/core.my` gebootstrapt und auf echter Hardware verifiziert: `length`/`length-onto` (schwanzrekursives Paar), `reverse`/`reverse-onto`, `append`, `equal?` (strukturelle statt Zeiger-Gleichheit) — alle PASSED auf echtem `iverilog`, gegen my-lisps TCP-Orakel abgeglichen. 34 Meilensteine auf ihren dokumentierten Evidenzstufen grün. Vollständige Liste in [`docs/testing.md`](docs/testing.md), Details in [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md). Getaggte Releases: `lisp-machine-v0.01`–`v0.04`.
+- **Status**: ein vollständiges `eval(expr, env)` — Atome, `quote`, `cond`, Closure-Anwendung (1/2/N-är) und Dispatch primitiver Prozeduren — plus echte selbstreferenzielle und wechselseitig rekursive Funktionen, direkt aus `my-lisp`'s `lib/core.my` gebootstrapt: `length`/`length-onto` (schwanzrekursives Paar), `reverse`/`reverse-onto`, `append`, `equal?` (strukturelle statt Zeiger-Gleichheit) — alle in der Icarus-Verilog-Simulation bestanden, gegen my-lisps TCP-Orakel abgeglichen. 34 Meilensteine auf ihren dokumentierten Evidenzstufen grün. Vollständige Liste in [`docs/testing.md`](docs/testing.md), Details in [`docs/lisp-machine-plan.md`](docs/lisp-machine-plan.md). Getaggte Releases: `lisp-machine-v0.01`–`v0.04`.
 
 ### Bauen, Simulieren, Flashen
 
