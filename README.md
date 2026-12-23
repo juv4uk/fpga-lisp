@@ -238,6 +238,14 @@ Programmspeicher (`imem`) und Heap-Groesse wurden nach diesem realen BRAM-Budget
 - [`docs/testing.md`](docs/testing.md) — Meilenstein-/Testbench-Inventar.
 - [`docs/reference/conformance.my`](docs/reference/conformance.my) — Konformitätsvertrag mit `my-lisp`.
 
+## Архівний UPC-8 приклад: джерело карти контактів
+
+Файл [`tang_primer_25k.cst`](evidence/upc8-demo/owner-reference-2026-09-06/tang_primer_25k.cst) збережено в архіві, наданому власником 6 вересня 2026 року (коміт [`fc62bfac`](https://github.com/juv4uk/fpga-lisp/commit/fc62bfacde86da91be47e59955e582eb1cbd769e)). Його заголовок вказує на Sipeed examples і community issue #11. Карта контактів `pmod_io[0..12]` збігається з відповідними призначеннями в [Sipeed `pmod_led.cst`](https://github.com/sipeed/TangPrimer-25K-example/blob/434ef838e20836d6cc7e07b1dd1994d0de4a74e2/pmod_led/src/pmod_led.cst); у нашому файлі ці контакти прив'язані до власних сигналів UPC-8, а для кнопок задано `PULL_MODE=DOWN`.
+
+[Issue #11](https://github.com/sipeed/TangPrimer-25K-example/issues/11) — це повідомлення про хибне призначення контакту кнопки та відсутнє підтягування вниз; окремий [PR #16](https://github.com/sipeed/TangPrimer-25K-example/pull/16) має назву *Update CST of PMOD-LED*. Тому issue #11 не слід називати готовим виправленням Sipeed.
+
+У перевіреному upstream-репозиторії Sipeed GitHub не визначає ліцензію, а кореневого `LICENSE` не знайдено. Цей факт не встановлює дозволу на копіювання чи поширення інших файлів Sipeed. Кореневий LICENSE цього репозиторію не змінює умов сторонніх матеріалів; не приписуй upstream-прикладам ВОЛЬНОСТІ й не роби висновків про дозвіл, якого не задокументовано.
+
 ## Ліцензія · ВОЛЬНОСТІ
 
 Канонічний текст у [LICENSE](LICENSE) — п'ять речень ВОЛЬНОСТЕЙ. Він визначає принцип вільного користування, вивчення, зміни й творення нового, пам'ятання про волю іншого, недопущення влади над наступниками та прагнення залишати більше можливостей і менше залежності.
