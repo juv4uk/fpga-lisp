@@ -1,55 +1,22 @@
 // How dark a point of an old plate is against its ground, in thousandths of a scatter, or 0 when it does not stand out: the
 // judgement that Zdohad's plate.anu makes for every point. x = depth of the point + 256 * distance of the quarters of the ground.
-// The division goes bit by bit: a circuit that divides within one clock would be too slow for the board.
 fn work(x: u32) -> u32 {
     let deep = x % 256u32;
-    let q = x / 256u32;
-    let mut rest = 0u32;
-    let mut by = q;
-    if q < 3u32 {
-        if deep > 6u32 {
-            rest = deep * 2000u32;
-        }
-        by = 3u32;
-    } else {
-        if deep * 135u32 > 400u32 * q {
-            rest = deep * 1350u32;
-        }
-    }
-    let mut part = 0u32;
-    let mut bit = 131072u32;
-    let mut step = by * 131072u32;
-    while bit > 0u32 {
-        if rest >= step {
-            rest -= step;
-            part += bit;
-        }
-        step = step / 2u32;
-        bit = bit / 2u32;
-    }
-    return part;
-}
-
-// As plate.anu says it.
-fn plain(x: u32) -> u32 {
-    let deep: u32 = x % 256u32;
-    let q: u32 = x / 256u32;
+    let q = x / 256u32 % 65536u32;
     if q >= 3u32 {
-        if deep * 135u32 > 400u32 * q { return deep * 1350u32 / q; }
+        if deep * 135u32 > 400u32 * q {
+            return deep * 1350u32 / q;
+        }
         return 0u32;
     }
-    if deep > 6u32 { return deep * 2000u32 / 3u32; }
+    if deep > 6u32 {
+        return deep * 2000u32 / 3u32;
+    }
     return 0u32;
 }
 
 fn main() {
-    // Every point there can be.
     let mut x: u32 = 0u32;
-    while x < 65536u32 {
-        assert!(work(x) == plain(x));
-        x += 1u32;
-    }
-    x = 0u32;
     while x < 64u32 {
         println!("0 {}", work(1u32 + x * 1543u32));
         x += 1u32;

@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
+name: Здогад на платі
+
+# Плата належить Здогадові. Тут без неї самої перевіряють кожну її схему: симулятор проти Anu.
+# Те саме вдома: sh zdohad/perevirka.sh ЧАСТИНА ТЕКА
+
+on:
+  push:
+    paths: ['zdohad/**', '.github/workflows/zdohad.yml']
+  pull_request:
+    paths: ['zdohad/**', '.github/workflows/zdohad.yml']
+  schedule:
+    # Раз на тиждень проти свіжої Anu: чи не розійшлися.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zdohad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  anu:
+    name: Скласти Anu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: juv4uk/anu
+          persist-credentials: false
+      - name: Записати, яка саме Anu
+        run: git log -1 --format='Anu %H від %cs' | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cargo build --release --locked
+      - name: Загорнути компілятор і програми, з яких роблять схеми
+        run: tar -czf anu.tar.gz target/release/anu examples/together examples/zdohad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: anu
+          path: anu.tar.gz
+          retention-days: 1
+
+  skhemy:
+    name: ${{ matrix.nazva }}
+    needs: anu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chastyna: oko, nazva: 'Око: кожна точка як в Anu' }
+          - { chastyna: nebo, nazva: "Небо в пам'яті плати" }
+          - { chastyna: anu, nazva: 'Функції Anu стають схемами' }
+          - { chastyna: kabel, nazva: 'Кабель на восьми швидкостях' }
+          - { chastyna: pamiat, nazva: "Пам'ять: ціла й навмисно зіпсована" }
+          - { chastyna: hotove, nazva: 'Готові файли для плати цілі' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: anu
+          path: ${{ runner.temp }}
+      - run: sudo apt-get update && sudo apt-get install --no-install-recommends -y iverilog
+      - name: Перевірити
+        env:
+          ANU: ${{ runner.temp }}/anu/target/release/anu
+          ANU_REPO: ${{ runner.temp }}/anu
+        run: |
+          mkdir -p "$ANU_REPO"
+          tar -xzf "$RUNNER_TEMP/anu.tar.gz" -C "$ANU_REPO"
+          sh zdohad/perevirka.sh "${{ matrix.chastyna }}" "$RUNNER_TEMP/work"

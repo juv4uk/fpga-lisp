@@ -1,0 +1,71 @@
+// A made sky for the checks: three pictures 192 x 192, uneven ground with noise, forty stars that
+// drift by two points a picture, and one flash in the last picture. Always the same bytes.
+use system::write_stdout;
+
+fn next(seed: u64) -> u64 {
+    return (seed * 48271u64) % 2147483647u64;
+}
+
+fn main() {
+    let digit: [u8; 16] = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8];
+    let mut row = [0u64; 40];
+    let mut column = [0u64; 40];
+    let mut bright = [0u64; 40];
+    let mut seed: u64 = 20261230u64;
+    let mut i: usize = 0usize;
+    while i < 40usize {
+        seed = next(seed);
+        row[i] = seed % 192u64;
+        seed = next(seed);
+        column[i] = seed % 192u64;
+        seed = next(seed);
+        bright[i] = 60u64 + seed % 150u64;
+        i += 1usize;
+    }
+    let mut picture: u64 = 0u64;
+    while picture < 3u64 {
+        let mut sky = [0u8; 262144];
+        let mut at: usize = 0usize;
+        let mut y: u64 = 0u64;
+        while y < 192u64 {
+            let mut x: u64 = 0u64;
+            while x < 192u64 {
+                seed = next(seed);
+                let mut light: u64 = 12u64 + x / 16u64 + seed % 7u64;
+                i = 0usize;
+                while i < 40usize {
+                    if row[i] == y || row[i] + 1u64 == y {
+                        let here: u64 = (column[i] + picture * 2u64) % 192u64;
+                        if here == x || here + 1u64 == x {
+                            light += bright[i];
+                        }
+                    }
+                    i += 1usize;
+                }
+                if picture == 2u64 && y == 100u64 && x == 77u64 {
+                    light += 120u64;
+                }
+                if light > 255u64 {
+                    light = 255u64;
+                }
+                let mut high: usize = 0usize;
+                let mut left: u64 = light;
+                while left >= 16u64 {
+                    left -= 16u64;
+                    high += 1usize;
+                }
+                let mut low: usize = 0usize;
+                while left > 0u64 {
+                    left -= 1u64;
+                    low += 1usize;
+                }
+                sky[at] = digit[high] * 16u8 + digit[low];
+                at += 1usize;
+                x += 1u64;
+            }
+            y += 1u64;
+        }
+        write_stdout(&sky, 36864usize);
+        picture += 1u64;
+    }
+}

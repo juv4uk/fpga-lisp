@@ -5,17 +5,18 @@ module tb;
   logic clear = 1, in_valid = 0; logic [5:0] in_slot = 0; logic [2:0] in_row = 0;
   logic [55:0] last, older; logic [7:0] base, now;
   wire out_valid, fault; wire signed [19:0] told; wire [5:0] kind;
+  wire [7:0] seen;
   guess dut(.*);
   parameter int FRAMES = 4, ROWS = 64;
   byte unsigned sky [0:36864*32-1];
-  int fd, got, bad = 0, seen = 0, wt, wk, i, n, q, x, y, c, f, clocks = 0;
+  int fd, got, bad = 0, dots = 0, wt, wk, i, n, q, x, y, c, f, clocks = 0;
   always @(posedge clk) clocks <= clocks + 1;
   always @(negedge clk) if (out_valid) begin
     got = $fscanf(fd, "%d %d", wt, wk);
     if (got != 2 || wt != told || wk != kind) begin
-      bad = bad + 1; if (bad < 6) $display("точка %0d: треба %0d %0d, маємо %0d %0d", seen, wt, wk, told, kind);
+      bad = bad + 1; if (bad < 6) $display("точка %0d: треба %0d %0d, маємо %0d %0d", dots, wt, wk, told, kind);
     end
-    seen = seen + 1;
+    dots = dots + 1;
   end
   initial begin
     fd = $fopen("sky.u8", "rb"); got = $fread(sky, fd); $fclose(fd);
@@ -38,7 +39,7 @@ module tb;
     for (i = 0; i < 63; i++) begin @(negedge clk); in_valid = 0; in_slot = i; in_row = i % 7; end
     got = $fscanf(fd, "%d %d", wt, wk);
     $display("кадрів %0d, точок %0d, розбіжних %0d, зайвих у Anu %0d, не влізло %0d, тактів %0d",
-      FRAMES - 2, seen, bad, got == 2, fault, clocks);
+      FRAMES - 2, dots, bad, got == 2, fault, clocks);
     $finish;
   end
 endmodule
