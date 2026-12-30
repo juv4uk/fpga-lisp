@@ -4,15 +4,17 @@
 
 | Файл | Що це | Складено з | Перевірено на платі |
 |---|---|---|---|
-| `oko-nebo.fs` | око Здогаду з пам'яттю неба; воно зараз у постійній пам'яті плати | `zdohad/nebo` | так, числа ті самі, що й в Anu |
-| `oko-anu-nebo.fs` | те саме, але око складено з програми на Anu | `zdohad/oko-anu` | так, у тимчасовій пам'яті, числа ті самі, що й в Anu |
+| `oko-nebo.fs` | око Здогаду з пам'яттю неба, схему писано руками | `zdohad/nebo` | так, числа ті самі, що й в Anu |
+| `oko-anu-nebo.fs` | те саме, але око складено з програми на Anu; **воно зараз у постійній пам'яті плати** | `zdohad/oko-anu` | так, числа ті самі, що й в Anu |
 | `lisp-mashyna.fs` | лісп-машина, стерта з плати 30.12.2026 | `fpga/synth/build.tcl` | ще ні, лише складено: 58 МГц за межі 50 |
 
 Назавжди, у постійну пам'ять:
 
 ```text
-programmer_cli.exe --cable-index 4 --location 449 --device GW5A-25A --operation_index 54 --frequency 2.5MHz --fsFile oko-nebo.fs
+programmer_cli.exe --cable-index 4 --location 449 --device GW5A-25A --operation_index 54 --frequency 2.5MHz --fsFile oko-anu-nebo.fs
 ```
+
+Що саме завантажилося, каже `--operation_index 0`: User Code `0000FB2F` це `oko-anu-nebo.fs`, `00004F0C` це `oko-nebo.fs`.
 
 Спробувати до вимкнення струму: `--operation_index 2` без `--frequency`. Стерти: `--operation_index 52`.
 
