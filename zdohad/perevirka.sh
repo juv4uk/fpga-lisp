@@ -48,10 +48,10 @@ pamiat)
     must '^stuck-bit-4: .* e1 0*[1-9][0-9]* .*b1 0010 ' pamiat.txt
     ;;
 anu)
-    for name in dark work; do
-        source=$here/z-anu/dark.anu; [ $name = work ] && source=$ANU_REPO/examples/together/work.anu
-        sh "$here/z-anu/skhema.sh" "$source" "$work/$name" 4
-    done
+    sh "$here/z-anu/skhema.sh" "$here/z-anu/dark.anu" "$work/pipe" pipe
+    sh "$here/z-anu/skhema.sh" "$ANU_REPO/examples/together/dark.anu" "$work/pipe2" pipe
+    sh "$here/z-anu/skhema.sh" "$here/z-anu/dark.anu" "$work/dark" 4
+    sh "$here/z-anu/skhema.sh" "$ANU_REPO/examples/together/work.anu" "$work/work" 4
     ;;
 hotove)
     cd "$here/hotove"; sed -n 's/^\([0-9a-f]\{64\}\)  /\1  /p' README.md | sha256sum -c -

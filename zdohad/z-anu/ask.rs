@@ -2,7 +2,7 @@
 use std::ffi::c_void; use std::io::{Read, Write}; use std::os::windows::io::AsRawHandle; use std::time::{Duration, Instant};
 #[link(name = "kernel32")] extern "system" { fn BuildCommDCBA(text: *const u8, dcb: *mut u32) -> i32; fn SetCommState(h: *mut c_void, dcb: *const u32) -> i32; fn SetCommTimeouts(h: *mut c_void, t: *const u32) -> i32; fn PurgeComm(h: *mut c_void, what: u32) -> i32; }
 fn work(s: u32) -> Option<u32> { let mut t = 0; for k in 0..8u32 { let mut n = s.checked_add(k)?; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n.checked_mul(3)?.checked_add(1)? }; t += 1; } } Some(t) }
-fn dark(x: u32) -> Option<u32> { let (d, q) = (x % 256, x / 256); if q < 3 { return Some(if d > 6 { d * 2000 / 3 } else { 0 }); } if d * 135 > q.checked_mul(400)? { Some(d * 1350 / q) } else { q.checked_mul(131072)?; Some(0) } }
+fn dark(x: u32) -> Option<u32> { let (d, q) = (x % 256, x / 256 % 65536); Some(if q >= 3 { if d * 135 > 400 * q { d * 1350 / q } else { 0 } } else if d > 6 { d * 2000 / 3 } else { 0 }) }
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let n: Vec<u32> = a[2..5].iter().map(|s| s.parse().unwrap()).collect();
     let f: fn(u32) -> Option<u32> = if a[5] == "work" { work } else { dark };

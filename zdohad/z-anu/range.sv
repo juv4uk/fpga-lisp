@@ -9,7 +9,12 @@ module range #(parameter N = 32, parameter logic [31:0] STEP = 32'd257698038) (i
   typedef enum logic [1:0] {ORDER, ASK, SETTLE, TELL} state_t; state_t st = ORDER;
   logic [95:0] order = 0; logic [3:0] n = 0; logic [31:0] x = 0, k = 0, back = 0;
   logic in_ready, out_valid, out_bad; logic [31:0] out_y, out_k;
-  farm #(.N(N), .TAG(32)) units(.clk, .rst, .in_valid(st == ASK && k != order[95:64]), .in_ready, .in_tag(k), .in_x(x),
+`ifdef PIPE
+  pipe #(.TAG(32)) units(
+`else
+  farm #(.N(N), .TAG(32)) units(
+`endif
+   .clk, .rst, .in_valid(st == ASK && k != order[95:64]), .in_ready, .in_tag(k), .in_x(x),
     .out_valid, .out_ready(1'b1), .out_tag(out_k), .out_bad, .out_y);
   // The answer rests in registers before it is added up.
   logic v1 = 0, v2 = 0, b1 = 0; logic [31:0] y1 = 0, k1 = 0, p2 = 0;
