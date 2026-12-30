@@ -1,0 +1,32 @@
+fn sky(x: usize, y: usize, t: usize) -> i64 {
+    let h: usize = (37usize * x + 101usize * y + 59usize * t) % 1024usize;
+    if h >= 512usize { return i64::from(u32_from_usize(h / 4usize)); }
+    return i64::from(u32_from_usize(h % 256usize));
+}
+
+fn main() {
+    let mut p = Pictures { now: [0i64; 36864], last: [0i64; 36864], older: [0i64; 36864], told: [0i64; 36864] };
+    let mut m: [Piece; 9] = [Piece { w: [0i64; 98], told: [0i64; 4096], kind: [0usize; 4096] }; 9];
+    let mut sum: i64 = 0i64;
+    let mut t: usize = 0usize;
+    while t < 1002usize {
+        let mut i: usize = 0usize;
+        while i < POINTS { p.older[i] = p.last[i]; p.last[i] = p.now[i]; p.now[i] = sky(i % SIDE, i / SIDE, t); i += 1usize; }
+        if t >= 2usize {
+            parallel_each(learn, &p, &mut m);
+            let mut n: usize = 0usize;
+            while n < 4096usize {
+                let mut q: usize = 0usize;
+                while q < 9usize {
+                    if inside((q / 3usize * 64usize + n / 64usize) * SIDE + q % 3usize * 64usize + n % 64usize) {
+                        sum = (sum * 5i64 + m[q].told[n] + 4294967296i64 + i64::from(u32_from_usize(m[q].kind[n]))) % 4294967296i64;
+                    }
+                    q += 1usize;
+                }
+                n += 1usize;
+            }
+            if (t - 1usize) % 100usize == 0usize || t < 4usize { println!("{} {}", t - 1usize, sum); }
+        }
+        t += 1usize;
+    }
+}

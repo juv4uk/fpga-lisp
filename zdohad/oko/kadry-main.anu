@@ -1,0 +1,35 @@
+fn main() {
+    let mut p = Pictures { now: [0i64; 36864], last: [0i64; 36864], older: [0i64; 36864], told: [0i64; 36864] };
+    let mut m: [Piece; 9] = [Piece { w: [0i64; 98], told: [0i64; 4096], kind: [0usize; 4096] }; 9];
+    let mut bytes = [0u8; 65536];
+    let mut at: usize = 0usize;
+    let mut seen: usize = 0usize;
+    let mut len: usize = read_some(&mut bytes);
+    while len > 0usize {
+        let mut b: usize = 0usize;
+        while b < len {
+            p.now[at] = i64::from(bytes[b]);
+            at += 1usize;
+            b += 1usize;
+            if at == POINTS {
+                at = 0usize;
+                if seen >= 2usize {
+                    parallel_each(learn, &p, &mut m);
+                    let mut n: usize = 0usize;
+                    while n < 4096usize {
+                        let mut q: usize = 0usize;
+                        while q < 9usize {
+                            if inside((q / 3usize * 64usize + n / 64usize) * SIDE + q % 3usize * 64usize + n % 64usize) { println!("{} {}", m[q].told[n], m[q].kind[n]); }
+                            q += 1usize;
+                        }
+                        n += 1usize;
+                    }
+                }
+                seen += 1usize;
+                let mut i: usize = 0usize;
+                while i < POINTS { p.older[i] = p.last[i]; p.last[i] = p.now[i]; i += 1usize; }
+            }
+        }
+        len = read_some(&mut bytes);
+    }
+}
