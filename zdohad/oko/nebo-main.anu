@@ -1,0 +1,60 @@
+// Те саме, що плата з наказом R: кадри зі входу, перший аргумент каже, скільки їх у проході.
+// Рядок на прохід: прохід, лічба, похибка. Для кількох проходів той самий фільм подають кілька разів поспіль.
+fn number(which: usize) -> usize {
+    let mut value: usize = 0usize;
+    let mut i: usize = 0usize;
+    let mut c: u8 = argument_byte(which, i);
+    while c != 0u8 {
+        assert!(c >= b'0' && c <= b'9');
+        value = value * 10usize + usize_from_u32(u32::from(c - b'0'));
+        i += 1usize;
+        c = argument_byte(which, i);
+    }
+    return value;
+}
+
+fn main() {
+    let mut p = Pictures { now: [0i64; 36864], last: [0i64; 36864], older: [0i64; 36864], told: [0i64; 36864] };
+    let mut m: [Piece; 9] = [Piece { w: [0i64; 98], told: [0i64; 4096], kind: [0usize; 4096] }; 9];
+    let mut bytes = [0u8; 65536];
+    let many: usize = number(0usize);
+    let mut sum: i64 = 0i64;
+    let mut miss: i64 = 0i64;
+    let mut turn: usize = 0usize;
+    let mut at: usize = 0usize;
+    let mut seen: usize = 0usize;
+    let mut len: usize = read_some(&mut bytes);
+    while len > 0usize {
+        let mut b: usize = 0usize;
+        while b < len {
+            p.now[at] = i64::from(bytes[b]);
+            at += 1usize;
+            b += 1usize;
+            if at == POINTS {
+                at = 0usize;
+                if seen >= 2usize {
+                    parallel_each(learn, &p, &mut m);
+                    let mut n: usize = 0usize;
+                    while n < 4096usize {
+                        let mut q: usize = 0usize;
+                        while q < 9usize {
+                            let i: usize = (q / 3usize * 64usize + n / 64usize) * SIDE + q % 3usize * 64usize + n % 64usize;
+                            if inside(i) {
+                                sum = (sum * 5i64 + m[q].told[n] + 4294967296i64 + i64::from(u32_from_usize(m[q].kind[n]))) % 4294967296i64;
+                                let e: i64 = p.now[i] * 256i64 - m[q].told[n];
+                                if e < 0i64 { miss = miss - e; } else { miss += e; }
+                            }
+                            q += 1usize;
+                        }
+                        n += 1usize;
+                    }
+                }
+                seen += 1usize;
+                let mut i: usize = 0usize;
+                while i < POINTS { p.older[i] = p.last[i]; p.last[i] = p.now[i]; i += 1usize; }
+                if seen == many { println!("{} {} {}", turn, sum, miss); seen = 0usize; miss = 0i64; turn += 1usize; }
+            }
+        }
+        len = read_some(&mut bytes);
+    }
+}

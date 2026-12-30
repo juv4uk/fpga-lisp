@@ -16,6 +16,7 @@ module guess #(parameter int W = 23) (
   output logic out_valid,
   output logic signed [19:0] told,         // у 256-х частках яскравості
   output logic [5:0] kind,
+  output logic [7:0] seen,                 // справжня яскравість тієї ж точки
   output logic fault
 );
   localparam int N = 14;
@@ -103,6 +104,7 @@ module guess #(parameter int W = 23) (
   logic far6 = 0, far7 = 0;
   assign cut = (acc + (acc[42] ? 43'sd4095 : 43'sd0)) >>> 12;
   assign full = cut[31:0] + $signed({1'b0, base5, 8'd0});
+  assign seen = now6;
   assign out_valid = v[6] && r[6] == 6;
   always_ff @(posedge clk) begin
     if (r[5] == 6) begin
