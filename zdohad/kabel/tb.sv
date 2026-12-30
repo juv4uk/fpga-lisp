@@ -16,7 +16,7 @@ module tb;
   logic [7:0] b, w; int bad; string s;
   task report; s = ""; do begin take(b, T[0]); if (b != 10) s = {s, string'(b)}; end while (b != 10); endtask
   initial begin
-    T = '{8680.56, 1000, 666.667, 500, 333.333, 250, 166.667, 125};
+    T[0] = 8680.56; T[1] = 1000; T[2] = 666.667; T[3] = 500; T[4] = 333.333; T[5] = 250; T[6] = 166.667; T[7] = 125;
     #5000;
     for (int n = 0; n < 8; n++) begin
       bad = 0; w = 1; put(8'h40 + n, T[0]);
