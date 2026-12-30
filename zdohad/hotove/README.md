@@ -1,0 +1,25 @@
+# Готові файли для плати
+
+Плата Sipeed Tang Primer 25K. Щоб записати, нічого складати не треба, досить програматора Gowin.
+
+| Файл | Що це | Складено з | Перевірено на платі |
+|---|---|---|---|
+| `oko-nebo.fs` | око Здогаду з пам'яттю неба; воно зараз у постійній пам'яті плати | `zdohad/nebo` | так, числа ті самі, що й в Anu |
+| `lisp-mashyna.fs` | лісп-машина, стерта з плати 30.12.2026 | `fpga/synth/build.tcl` | ще ні, лише складено: 58 МГц за межі 50 |
+
+Назавжди, у постійну пам'ять:
+
+```text
+programmer_cli.exe --cable-index 4 --location 449 --device GW5A-25A --operation_index 54 --frequency 2.5MHz --fsFile oko-nebo.fs
+```
+
+Спробувати до вимкнення струму: `--operation_index 2` без `--frequency`. Стерти: `--operation_index 52`.
+
+SHA-256:
+
+```text
+02748ec4b82211e5563215d6a2483cded3023255a1c8dc1f4618b0f981c2079c  oko-nebo.fs
+f828ef64e549cb625c6d1bcff99bd7cd4fe1fb806286353c20a1e4c47a7a6090  lisp-mashyna.fs
+```
+
+Файли зроблено засобом Gowin V1.9.12.04. Небо в плату присилає `slaty.rs` з теки `zdohad/nebo`.
