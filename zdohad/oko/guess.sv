@@ -6,7 +6,7 @@
 //
 // Усі ділення обрізають до нуля, як "/" в Anu. Коли число не влазить, fault лишається 1:
 // тоді відповіді не вірити, хай рахує комп'ютер. Схема або дає ті самі біти, або каже "не можу".
-module guess #(parameter int W = 27) (
+module guess #(parameter int W = 23) (
   input  logic clk, clear,                 // clear тримати 64 такти: ваги стають нулями
   input  logic in_valid,
   input  logic [5:0] in_slot,
