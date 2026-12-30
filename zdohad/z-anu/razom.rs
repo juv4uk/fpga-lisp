@@ -29,7 +29,9 @@ fn board(port: &mut std::fs::File, q: Ask) -> Answer {
 struct Table { next: usize, done: Vec<Option<(usize, Answer)>>, again: Vec<bool>, did: [usize; 3], checked: [usize; 3], ready: Option<f64> }
 
 fn main() {
-    let a: Vec<String> = std::env::args().collect(); let n: Vec<u64> = a[3..7].iter().map(|s| s.parse().unwrap()).collect();
+    // A worker that fails ends the whole job: otherwise the others would wait for it.
+    let said = std::panic::take_hook(); std::panic::set_hook(Box::new(move |why| { said(why); std::process::exit(1) }));
+    let mut a: Vec<String> = std::env::args().collect(); a[1] = std::fs::canonicalize(&a[1]).expect("program").to_string_lossy().into_owned(); let n: Vec<u64> = a[3..7].iter().map(|s| s.parse().unwrap()).collect();
     let (first, step, count, block) = (n[0], n[1], n[2], n[3]); let blocks = count.div_ceil(block) as usize;
     let who = a.get(7).cloned().unwrap_or("pkb".into()); let names = ["processor", "card", "board"];
     let ask = |i: usize| -> Ask { let from = i as u64 * block; (((first + from * step) % (1 << 32)) as u32, step as u32, block.min(count - from) as u32) };
