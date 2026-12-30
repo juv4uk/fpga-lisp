@@ -1,6 +1,6 @@
 #!/bin/sh
 # Функція work програми на Anu стає схемою для плати. Перевіряє її в симуляторі, далі складає project.fs.
-# Ужиток: ANU=anu ANU_REPO=../../../anu sh skhema.sh dark.anu ТЕКА pipe            конвеєр: запитання щотакту, без циклів
+# Ужиток: ANU=anu ANU_REPO=../../../anu sh skhema.sh dark.anu ТЕКА pipe            конвеєр: запитання щотакту
 #         ANU=anu ANU_REPO=../../../anu sh skhema.sh ../../../anu/examples/together/work.anu ТЕКА 32    стільки робітників поруч
 # Потрібні iverilog і gw_sh (GW_SH). Без GW_SH лише перевіряє. Складання триває кілька хвилин.
 set -eu
@@ -8,12 +8,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 source=$1; work=$2; many=${3:-32}; anu=${ANU:-anu}
 together=${ANU_REPO:?тека сховища anu}/examples/together
 mkdir -p "$work"
-"$anu" build "$together/verilog.anu" "$work/verilog.exe"
+translator=verilog; [ "$many" != pipe ] || translator=pipe
+"$anu" build "$together/$translator.anu" "$work/$translator.exe"
 cp "$together/farm.sv" "$together/tb-farm.sv" "$here/../nebo/krany.sv" "$here/tb-plata.sv" "$here/range.cst" "$here/range.sdc" "$work/"
 "$anu" run "$source" | tr -d '\r' > "$work/expected"
-units=farm.sv; define=FARM; count=$many; how=; ask=256
-if [ "$many" = pipe ]; then units=; define=PIPE; count=1; how=pipe; ask=4096; fi
-"$work/verilog.exe" $how < "$source" > "$work/work.sv"
+units=farm.sv; define=FARM; count=$many; ask=256
+if [ "$many" = pipe ]; then units=; define=PIPE; count=1; ask=4096; fi
+"$work/$translator.exe" < "$source" > "$work/work.sv"
 { echo "\`define $define"; sed "s/parameter N = 32/parameter N = $count/" "$here/range.sv"; } > "$work/range.sv"
 cd "$work"
 iverilog -g2012 -D$define -s tb -o one.vvp work.sv farm.sv tb-farm.sv

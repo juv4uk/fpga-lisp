@@ -1,7 +1,7 @@
 #!/bin/sh
 # Перевіряє схеми Здогаду без плати: симулятор проти Anu.
 # Ужиток: ANU=anu ANU_REPO=сховище/anu sh perevirka.sh ЧАСТИНА ТЕКА
-#   ЧАСТИНА: oko | nebo | kabel | pamiat | anu | hotove    потрібен Icarus Verilog
+#   ЧАСТИНА: oko | nebo | oko-anu | kabel | pamiat | anu | hotove    потрібен Icarus Verilog
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 part=$1; mkdir -p "$2"; work=$(cd "$2" && pwd)
@@ -28,6 +28,22 @@ nebo)
     "$work/nebo.exe" 3 < sky.u8 | tr -d '\r' | head -n 1 > anu.txt
     want=$(printf '%08X0000%08X' $(cut -d' ' -f2,3 anu.txt))
     must "$want" board.txt
+    ;;
+oko-anu)
+    # Те саме око, але схему з програми на Anu робить транслятор.
+    sky; "$ANU" build "$ANU_REPO/examples/zdohad/eye.anu" "$work/eye.exe"
+    "$work/kadry.exe" < "$work/sky.u8" | tr -d '\r' > "$work/truth.txt"
+    "$work/eye.exe" < "$work/sky.u8" | tr -d '\r' > "$work/eye.txt"
+    cmp "$work/truth.txt" "$work/eye.txt"; echo "добре: eye.anu каже те саме, що next.anu, точок $(wc -l < "$work/eye.txt")"
+    cp -r "$here/oko" "$here/nebo" "$here/oko-anu" "$work/"; cd "$work"
+    sh oko-anu/oko.sh "$ANU" "$ANU_REPO" oko.sv
+    for lazy in 0 1; do
+        iverilog -g2012 -P tb.ROWS=16 -P tb.LAZY=$lazy -s tb -o eye.vvp oko.sv oko-anu/tb.sv; vvp eye.vvp > eye-sv.txt
+        must 'точок [1-9][0-9]*, хибних 0, зупинок 0,' eye-sv.txt
+    done
+    sh nebo/sim.sh 3 1 oko.sv > board.txt
+    "$work/nebo.exe" 3 < sky.u8 | tr -d '\r' | head -n 1 > anu.txt
+    must "$(printf '%08X0000%08X' $(cut -d' ' -f2,3 anu.txt))" board.txt
     ;;
 kabel)
     cp "$here"/kabel/*.sv "$here"/kabel/sim.sh "$work/"; cd "$work"

@@ -113,8 +113,20 @@ module nebo #(parameter int START = 20_000, PART = 4608, parameter logic [31:0] 
   always_ff @(posedge clk) begin now2 <= now_ram[{n[6], qy, qx, n[5:1]}]; odd <= n[0]; end
 
   logic ov, fault; logic signed [19:0] told; logic [5:0] kind; logic [7:0] seen;
+`ifdef OKO_ANU
+  // Око складено з eye.anu транслятором pipe.anu. Запитання йдуть без зупинок, тож якби воно не встигло
+  // взяти хоч одне, fault лишиться 1, як і тоді, коли Anu зупинилася б.
+  logic e_ready, e_valid, e_bad, e_whole; logic [63:0] e_told, e_kind;
+  pipe eye(.clk, .rst(clear), .in_valid(v), .in_ready(e_ready), .in_tag(16'd0), .in_last(last), .in_older(older), .in_base(base),
+           .in_now(odd ? now2[15:8] : now2[7:0]), .in_piece({4'd0, q}), .in_row({5'd0, row}),
+           .out_valid(e_valid), .out_ready(1'b1), .out_tag(), .out_bad(e_bad), .out_told(e_told), .out_kind(e_kind), .out_seen(seen), .out_whole(e_whole));
+  assign ov = e_valid && e_whole; assign told = e_told[19:0]; assign kind = e_kind[5:0];
+  initial fault = 0;
+  always_ff @(posedge clk) if (clear) fault <= 0; else if ((v && !e_ready) || (e_valid && e_bad)) fault <= 1;
+`else
   guess eye(.clk, .clear, .in_valid(v), .in_slot(slot), .in_row(row), .last, .older, .base, .now(odd ? now2[15:8] : now2[7:0]),
             .out_valid(ov), .told, .kind, .seen, .fault);
+`endif
 
   logic add = 0, add2 = 0; logic [31:0] bit32 = 0; logic signed [20:0] err = 0; logic [20:0] size = 0;
 

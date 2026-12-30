@@ -52,6 +52,7 @@ jobs:
       matrix:
         include:
           - { chastyna: oko, nazva: 'Око: кожна точка як в Anu' }
+          - { chastyna: oko-anu, nazva: 'Око, складене з програми на Anu' }
           - { chastyna: nebo, nazva: "Небо в пам'яті плати" }
           - { chastyna: anu, nazva: 'Функції Anu стають схемами' }
           - { chastyna: kabel, nazva: 'Кабель на восьми швидкостях' }
