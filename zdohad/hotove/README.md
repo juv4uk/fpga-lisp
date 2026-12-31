@@ -29,7 +29,7 @@ f2f3ca62215b1373409eaaa905e547c216f20320a85599012686c840c1f4fbf4  oko-anu-nebo.f
 f828ef64e549cb625c6d1bcff99bd7cd4fe1fb806286353c20a1e4c47a7a6090  lisp-mashyna.fs
 089decf52b55466e138c2b60902d1122117d7c77101f87de6c4166527210df9e  droby.fs
 3bfc586b6803622f3c6b5af7602b5842631cfc514e6768fca8b8e22ea8cc9bfd  droby-suma.fs
-eb92246f4f642c8409cc0b063d7f7eef549326729430e08079f95726fa2d7174  zubchatky.fs
+85f400f7d85e5a85c84597e7134cd2d590b593e51011c95db31c0925fc3ee98d  zubchatky.fs
 ```
 
 Файли зроблено засобом Gowin V1.9.12.04. Небо в плату присилає `slaty.rs` з теки `zdohad/nebo`.

@@ -36,6 +36,6 @@ rm -f impl/pnr/project.fs
 prim=$(dirname "$GW_SH")/../simlib/gw5a/prim_sim.v; cp "$prim" prim_sim.v
 iverilog -g2012 -P tb.D=13 -P tb.C=$ask -s tb -o ours.vvp work.sv $units krany.sv range.sv tb-plata.sv
 iverilog -g2012 -DGOWIN -P tb.D=13 -P tb.C=$ask -s tb -o gowin.vvp impl/gwsynthesis/project.vg prim_sim.v tb-plata.sv
-vvp ours.vvp | head -n 1 | cut -c1-32 > ours; vvp gowin.vvp | head -n 1 | cut -c1-32 > gowin
-grep -Eq '^[0-9A-F]{32}$' ours
+for one in ours gowin; do vvp $one.vvp | head -n 1 | cut -c1-32,49-64 > $one; done
+grep -Eq '^[0-9A-F]{48}$' ours
 cmp ours gowin && echo "складене Gowin рахує те саме, запитань $ask"

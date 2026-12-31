@@ -16,7 +16,7 @@ fn main() {
     let o: Vec<u8> = n.iter().flat_map(|x| x.to_le_bytes()).collect(); port.write_all(&o).unwrap();
     let (t, mut l, mut b) = (Instant::now(), vec![], [0u8; 1]);
     while t.elapsed() < Duration::from_secs(60) && l.last() != Some(&10) { if port.read(&mut b).unwrap() == 1 { l.push(b[0]); } }
-    if l.len() != 49 { println!("board silent or garbled: {}", String::from_utf8_lossy(&l)); std::process::exit(1); }
+    if l.len() != 49 && l.len() != 65 { println!("board silent or garbled: {}", String::from_utf8_lossy(&l)); std::process::exit(1); }
     let g = |i: usize, m: usize| u64::from_str_radix(std::str::from_utf8(&l[i..i + m]).unwrap(), 16).unwrap();
     let c = g(32, 16); println!("board    {} {} bad {}, {:.6} s, {:.0} a second", g(0, 16), g(16, 8), g(24, 8), c as f64 / 5e7, n[2] as f64 * 5e7 / c as f64);
     let same = g(0, 16) == sum && g(16, 8) == mix as u64 && g(24, 8) == bad as u64; println!("{}", if same { "the same" } else { "DIFFERENT" }); if !same { std::process::exit(1); }
